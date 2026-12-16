@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  ADJUSTMENT
+  SALE
+  CANCEL_RETURN
+}
+
+enum SaleStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  TRANSFERENCIA
+  MULTICAIXA_EXPRESS
+  PAGAMENTO_ENTREGA
+  OUTRO
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+model AdminUser {
+  id                  String          @id @default(cuid())
+  name                String
+  email               String          @unique
+  passwordHash        String
+  role                AdminRole       @default(ADMIN)
+  isActive            Boolean         @default(true)
+  failedLoginAttempts Int             @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  stockMovements      StockMovement[]
+  sales               Sale[]
+  auditLogs           AuditLog[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products    Product[]
+}
+
+model Brand {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  logoUrl     String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products    Product[]
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  name           String
+  slug           String          @unique
+  sku            String          @unique
+  description    String
+  olfactoryNotes String?
+  volume         String          @default("100 ml")
+  concentration  String?         @default("Eau de Parfum")
+  price          Int
+  promoPrice     Int?
+  stock          Int             @default(0)
+  minStock       Int             @default(5)
+  images         String[]        @default([])
+  featured       Boolean         @default(false)
+  isNew          Boolean         @default(false)
+  isBestseller   Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  deletedAt      DateTime?
+  categoryId     String
+  brandId        String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  category       Category         @relation(fields: [categoryId], references: [id])
+  brand          Brand            @relation(fields: [brandId], references: [id])
+  variants       ProductVariant[]
+  stockMovements StockMovement[]
+  saleItems      SaleItem[]
+  whatsappLeads  WhatsAppLead[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([isActive, deletedAt])
+}
+
+model ProductVariant {
+  id         String   @id @default(cuid())
+  productId  String
+  volume     String
+  sku        String   @unique
+  price      Int
+  promoPrice Int?
+  stock      Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Coupon {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  description    String?
+  discountType   DiscountType @default(PERCENT)
+  discountValue  Int
+  minOrderAmount Int?
+  maxUses        Int?
+  usedCount      Int          @default(0)
+  expiresAt      DateTime?
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String?
+  badge     String?
+  imageUrl  String?
+  ctaText   String   @default("Explorar Catálogo")
+  ctaLink   String   @default("/catalogo")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  productId     String
+  type          StockMovementType
+  quantity      Int
+  previousStock Int
+  newStock      Int
+  reason        String?
+  referenceId   String?
+  adminUserId   String?
+  createdAt     DateTime          @default(now())
+
+  product       Product           @relation(fields: [productId], references: [id])
+  adminUser     AdminUser?        @relation(fields: [adminUserId], references: [id])
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model Sale {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  customerName     String
+  customerPhone    String
+  customerLocation String?
+  deliveryZone     String?
+  deliveryFee      Int           @default(0)
+  paymentMethod    PaymentMethod @default(MULTICAIXA_EXPRESS)
+  status           SaleStatus    @default(PENDING)
+  couponCode       String?
+  discountAmount   Int           @default(0)
+  subtotal         Int
+  total            Int
+  notes            String?
+  source           String        @default("WHATSAPP")
+  adminUserId      String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  items            SaleItem[]
+  adminUser        AdminUser?    @relation(fields: [adminUserId], references: [id])
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SaleItem {
+  id            String  @id @default(cuid())
+  saleId        String
+  productId     String
+  productName   String
+  productSku    String
+  productVolume String
+  unitPrice     Int
+  quantity      Int
+  lineTotal     Int
+
+  sale          Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product       Product @relation(fields: [productId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model WhatsAppLead {
+  id              String   @id @default(cuid())
+  productId       String?
+  productName     String
+  quantity        Int      @default(1)
+  unitPrice       Int
+  totalPrice      Int
+  message         String
+  itemsJson       String?
+  convertedSaleId String?
+  createdAt       DateTime @default(now())
+
+  product         Product? @relation(fields: [productId], references: [id])
+
+  @@index([createdAt])
+}
+
+model DeliveryZone {
+  id            String   @id @default(cuid())
+  name          String
+  price         Int      @default(0)
+  estimatedTime String
+  isPickup      Boolean  @default(false)
+  notes         String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model StoreSettings {
+  id                 String   @id @default("default")
+  storeName          String   @default("LS Perfumes")
+  tagline            String   @default("Elegância em cada essência.")
+  whatsappNumber     String   @default("244923456789")
+  phoneDisplay       String   @default("+244 923 456 789")
+  email              String   @default("contacto@lsperfumes.ao")
+  address            String   @default("Talatona, Luanda — Angola")
+  city               String   @default("Luanda")
+  instagramUrl       String   @default("https://www.instagram.com/lsperfumes.angola/")
+  facebookUrl        String   @default("https://facebook.com/lsperfumes.ao")
+  workingHours       String   @default("Segunda a Sábado: 08h30 – 19h00")
+  aboutStory         String   @default("A LS Perfumes nasceu em Luanda com a missão de oferecer fragrâncias originais de alta perfumaria com atendimento próximo, transparente e sofisticado para todo o mercado angolano.")
+  deliveryPolicy     String   @default("Realizamos entregas ao domicílio em Luanda (mesmo dia ou até 24h úteis) e envios seguros para todas as províncias de Angola via transportadora parceira.")
+  returnPolicy       String   @default("Aceitamos trocas ou devoluções em até 7 dias corridos após a entrega, desde que o produto permaneça lacrado, na embalagem original e sem sinais de uso.")
+  paymentMethodsInfo String   @default("Aceitamos MULTICAIXA Express, Transferência Bancária (BAI / BFA / Atlântico) e Pagamento na Entrega em Luanda.")
+  updatedAt          DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminName   String
+  action      String
+  entity      String
+  entityId    String?
+  details     String?
+  createdAt   DateTime   @default(now())
+
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id])
+
+  @@index([createdAt])
+  @@index([entity])
+}
