@@ -53,8 +53,8 @@ export function HeroCarousel({
   const heroImg = current.imageUrl || DEFAULT_HERO_IMAGE;
 
   return (
-    <section className="relative w-full h-[460px] sm:h-[520px] lg:h-[580px] bg-[#0B0B0B] overflow-hidden group">
-      {/* Full-bleed edge-to-edge background photography */}
+    <section className="relative w-full h-[520px] sm:h-[580px] lg:h-[680px] lg:-mt-[104px] bg-[#0B0B0B] overflow-hidden group">
+      {/* Full-bleed edge-to-edge background photography extending behind the frosted pill bar */}
       <img
         key={current.id}
         src={heroImg}
@@ -63,11 +63,11 @@ export function HeroCarousel({
       />
 
       {/* Refined editorial scrim on left for effortless legibility */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0B]/90 via-[#0B0B0B]/55 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0B]/85 via-[#0B0B0B]/45 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0B]/55 via-transparent to-transparent" />
 
-      {/* Content Container */}
-      <div className="relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 flex items-center">
+      {/* Content Container (padded below the floating glassmorphic pill bar) */}
+      <div className="relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-14 lg:px-16 lg:pt-24 flex items-center">
         <div className="max-w-xl space-y-5 text-[#F8F5EC]">
           {current.badge && (
             <span className="inline-block px-3.5 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 backdrop-blur-xs text-[#D4AF37] text-[11px] font-semibold uppercase tracking-[0.22em]">
@@ -103,7 +103,7 @@ export function HeroCarousel({
         </div>
       </div>
 
-      {/* Floating Edge Prev / Next White Circles (assinatura visual Natura) */}
+      {/* Always-Visible Translucent Edge Prev / Next Circles (idêntico ao print!) */}
       {items.length > 1 && (
         <>
           <button
@@ -112,7 +112,7 @@ export function HeroCarousel({
               setIndex((prev) => (prev - 1 + items.length) % items.length)
             }
             aria-label="Banner anterior"
-            className="hidden sm:flex absolute left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 text-[#0B0B0B] shadow-lg items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[#D4AF37] transition-all cursor-pointer"
+            className="flex absolute left-4 sm:left-6 top-1/2 lg:top-[56%] -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/35 backdrop-blur-md border border-white/25 text-white shadow-lg items-center justify-center hover:bg-[#D4AF37] hover:text-[#0B0B0B] hover:border-[#D4AF37] transition-all cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -120,7 +120,7 @@ export function HeroCarousel({
             type="button"
             onClick={() => setIndex((prev) => (prev + 1) % items.length)}
             aria-label="Próximo banner"
-            className="hidden sm:flex absolute right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 text-[#0B0B0B] shadow-lg items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[#D4AF37] transition-all cursor-pointer"
+            className="flex absolute right-4 sm:right-6 top-1/2 lg:top-[56%] -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/35 backdrop-blur-md border border-white/25 text-white shadow-lg items-center justify-center hover:bg-[#D4AF37] hover:text-[#0B0B0B] hover:border-[#D4AF37] transition-all cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>

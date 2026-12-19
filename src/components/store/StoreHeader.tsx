@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   Menu,
   X,
@@ -164,10 +164,22 @@ export function StoreHeader({ whatsappNumber }: StoreHeaderProps) {
   const [regionOpen, setRegionOpen] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState("informe sua zona");
   const [favCount, setFavCount] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
 
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const { totalItems, setIsOpen } = useCart();
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 36);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     try {
@@ -304,11 +316,21 @@ export function StoreHeader({ whatsappNumber }: StoreHeaderProps) {
         </div>
       )}
 
-      {/* Warm Pearl/Ivory Luminous Header Backdrop */}
-      <div className="bg-gradient-to-b from-[#F8F5EC] via-[#F8F5EC]/95 to-white/95 backdrop-blur-md pb-3 pt-1.5 border-b border-black/[0.05]">
-        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 space-y-2.5">
-          {/* 2. Slim Lowercase Utility Links Row (idêntico ao Print 1) */}
-          <div className="hidden lg:flex items-center gap-5 px-4 text-[12px] font-medium text-[#0B0B0B]/80">
+      {/* Top Utility Links on Pure White + Floating Pills Over Hero (idêntico ao print) */}
+      <div
+        className={`transition-colors duration-300 ${
+          isHome && !scrolled
+            ? "bg-transparent"
+            : "bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(11,11,11,0.06)]"
+        }`}
+      >
+        {/* 2. Pure White Slim Lowercase Utility Links Row (com meia-altura atrás da pílula principal) */}
+        <div
+          className={`hidden lg:block transition-colors duration-300 ${
+            isHome && !scrolled ? "bg-white pb-8" : "bg-white pb-1.5"
+          }`}
+        >
+          <div className="max-w-[1380px] mx-auto px-6 pt-2 flex items-center gap-6 text-[12px] font-medium text-[#0B0B0B]/85">
             <Link href="/sobre" className="hover:text-[#856817] inline-flex items-center gap-1">
               ls perfumes <ChevronDown className="w-3 h-3 opacity-60" />
             </Link>
@@ -337,9 +359,15 @@ export function StoreHeader({ whatsappNumber }: StoreHeaderProps) {
               encontre a ls em luanda
             </Link>
           </div>
+        </div>
 
-          {/* 3. Floating White Rounded-Full Main Pill Bar (idêntico ao Print 1) */}
-          <div className="bg-white rounded-full shadow-[0_6px_26px_rgba(11,11,11,0.07)] border border-black/[0.05] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 lg:gap-6">
+        <div
+          className={`max-w-[1380px] mx-auto px-3 sm:px-6 space-y-2.5 pb-3 ${
+            isHome && !scrolled ? "lg:-mt-7" : "pt-2 lg:pt-1"
+          }`}
+        >
+          {/* 3. Floating White Rounded-Full Main Pill Bar (straddles white & Hero image) */}
+          <div className="bg-white rounded-full shadow-[0_8px_30px_rgba(11,11,11,0.10)] border border-black/[0.06] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 lg:gap-6">
             {/* Mobile Menu */}
             <button
               type="button"
@@ -622,24 +650,30 @@ export function StoreHeader({ whatsappNumber }: StoreHeaderProps) {
             </form>
           </div>
 
-          {/* 4. Floating White Rounded-Full Category Pill Bar (idêntico ao Print 1) */}
+          {/* 4. Frosted Glass Floating Category Pill Bar (flutua translúcida sobre o Hero!) */}
           <nav
             aria-label="Categorias principais"
             className="hidden lg:block relative"
           >
-            <div className="bg-white/95 backdrop-blur-md rounded-full shadow-[0_4px_18px_rgba(11,11,11,0.06)] border border-black/[0.05] px-2.5 py-1.5 flex items-center justify-between gap-2 text-[13px]">
+            <div
+              className={`rounded-full px-2.5 py-1.5 flex items-center justify-between gap-1 text-[13px] transition-all duration-300 ${
+                isHome && !scrolled
+                  ? "bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_28px_rgba(11,11,11,0.12)]"
+                  : "bg-[#F8F5EC]/95 border border-black/[0.06] shadow-xs"
+              }`}
+            >
               {PILL_NAV_LINKS.map((link) => (
                 <Link
                   key={link.href + link.label}
                   href={link.href}
                   onMouseEnter={() => setActiveMega(link.megaKey || null)}
                   onClick={() => setActiveMega(null)}
-                  className={`px-4 py-1.5 rounded-full transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full transition-all whitespace-nowrap ${
                     link.featuredPill
                       ? "bg-[#D4AF37] text-[#0B0B0B] font-semibold hover:bg-[#0B0B0B] hover:text-[#D4AF37]"
                       : activeMega && link.megaKey === activeMega
-                      ? "bg-[#F8F5EC] text-[#856817] font-semibold"
-                      : "text-[#0B0B0B]/85 font-medium hover:bg-[#F8F5EC] hover:text-[#856817]"
+                      ? "bg-white text-[#856817] font-semibold shadow-2xs"
+                      : "text-[#0B0B0B] font-medium hover:bg-white/80 hover:text-[#856817]"
                   }`}
                 >
                   {link.label}
