@@ -1,26 +1,24 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
-
-interface CloudflareContextLike {
-  env?: {
-    DB?: unknown;
-    lsperfumes_db?: unknown;
-  };
-}
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 const globalForPrisma = globalThis as unknown as {
   localPrisma: PrismaClient | undefined;
 };
 
 export function getCloudflareD1Binding(): unknown | null {
-  const ctx = (globalThis as Record<symbol, CloudflareContextLike | undefined>)[
-    Symbol.for("__cloudflare-context__")
-  ];
-  return ctx?.env?.DB ?? ctx?.env?.lsperfumes_db ?? null;
+  try {
+    const ctx = getCloudflareContext();
+    const env = ctx?.env as
+      | { DB?: unknown; lsperfumes_db?: unknown }
+      | undefined;
+    return env?.DB ?? env?.lsperfumes_db ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function getPrismaInstance(): PrismaClient {
-  // Em Cloudflare Workers, cria cliente ligado ao binding D1 da requisição atual
   const d1 = getCloudflareD1Binding();
   if (d1) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,7 +26,6 @@ function getPrismaInstance(): PrismaClient {
     return new PrismaClient({ adapter });
   }
 
-  // Em ambiente local Node.js (dev/testes), usa SQLite local (prisma/dev.db)
   if (!globalForPrisma.localPrisma) {
     globalForPrisma.localPrisma = new PrismaClient({
       log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],

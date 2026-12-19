@@ -5,13 +5,14 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && next build && opennextjs-cloudflare build --skipNextBuild",
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/format-and-auth.test.ts",
     "test:e2e": "tsx --test tests/admin-e2e.test.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@prisma/adapter-d1": "^6.19.3",
     "@prisma/adapter-pg": "^6.19.3",
     "@prisma/client": "^6.19.3",
@@ -36,6 +37,7 @@
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   }
 }
