@@ -34,7 +34,7 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-20 left-0 right-0 z-30 h-[2px] bg-transparent pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-50 h-[2.5px] bg-transparent pointer-events-none"
     >
       <div
         style={{ width: `${progress}%` }}

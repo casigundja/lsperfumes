@@ -10,6 +10,7 @@ import {
   Trash2,
   MessageCircle,
   Tag,
+  Truck,
 } from "lucide-react";
 import { useCart } from "@/components/store/CartContext";
 import {
@@ -130,6 +131,13 @@ export function CartDrawer({ whatsappNumber }: { whatsappNumber: string }) {
     }
   }
 
+  const FREE_SHIPPING_THRESHOLD = 150000;
+  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const shippingPct = Math.min(
+    100,
+    Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100)
+  );
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
@@ -145,18 +153,48 @@ export function CartDrawer({ whatsappNumber }: { whatsappNumber: string }) {
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-[#D4AF37]" />
             <h2 className="font-display text-xl font-medium tracking-wide">
-              Seu Pedido ({items.reduce((s, i) => s + i.quantity, 0)})
+              Minha Sacola ({items.reduce((s, i) => s + i.quantity, 0)})
             </h2>
           </div>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            aria-label="Fechar carrinho"
+            aria-label="Fechar sacola"
             className="p-1.5 rounded-lg text-[#F8F5EC]/70 hover:text-[#D4AF37] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {/* Free Shipping Progress Bar (comportamento clássico Natura) */}
+        {items.length > 0 && (
+          <div className="px-5 py-3 bg-white border-b border-[#6B5F4F]/15 space-y-2">
+            <div className="flex items-center gap-2 text-xs">
+              <Truck className="w-4 h-4 text-[#856817] shrink-0" />
+              {remainingForFree === 0 ? (
+                <span className="font-semibold text-emerald-700">
+                  Parabéns! Você ganhou Entrega Grátis em Luanda!
+                </span>
+              ) : (
+                <span className="text-[#0B0B0B]">
+                  Faltam{" "}
+                  <strong className="text-[#856817] tabular-nums">
+                    {formatKz(remainingForFree)}
+                  </strong>{" "}
+                  para ganhar Entrega Grátis em Luanda
+                </span>
+              )}
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#EFE9DA] overflow-hidden">
+              <div
+                style={{ width: `${shippingPct}%` }}
+                className={`h-full rounded-full transition-all duration-500 ${
+                  remainingForFree === 0 ? "bg-emerald-600" : "bg-[#D4AF37]"
+                }`}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Items */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
