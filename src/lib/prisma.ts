@@ -1,59 +1,42 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
+import { PrismaD1 } from "@prisma/adapter-d1";
+
+interface CloudflareContextLike {
+  env?: {
+    DB?: unknown;
+    lsperfumes_db?: unknown;
+  };
+}
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+  localPrisma: PrismaClient | undefined;
 };
 
-function sanitizePgConnectionString(rawUrl: string): string {
-  try {
-    const parsed = new URL(rawUrl);
-    parsed.searchParams.delete("sslmode");
-    parsed.searchParams.delete("pgbouncer");
-    parsed.searchParams.delete("connection_limit");
-    parsed.searchParams.delete("pool_timeout");
-    return parsed.toString();
-  } catch {
-    return rawUrl;
-  }
+export function getCloudflareD1Binding(): unknown | null {
+  const ctx = (globalThis as Record<symbol, CloudflareContextLike | undefined>)[
+    Symbol.for("__cloudflare-context__")
+  ];
+  return ctx?.env?.DB ?? ctx?.env?.lsperfumes_db ?? null;
 }
 
 function getPrismaInstance(): PrismaClient {
-  if (globalForPrisma.prisma) {
-    return globalForPrisma.prisma;
+  // Em Cloudflare Workers, cria cliente ligado ao binding D1 da requisição atual
+  const d1 = getCloudflareD1Binding();
+  if (d1) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const adapter = new PrismaD1(d1 as any);
+    return new PrismaClient({ adapter });
   }
 
-  const rawUrl = process.env.DATABASE_URL;
-  if (!rawUrl) {
-    throw new Error(
-      "DATABASE_URL não configurada nas variáveis de ambiente do servidor."
-    );
+  // Em ambiente local Node.js (dev/testes), usa SQLite local (prisma/dev.db)
+  if (!globalForPrisma.localPrisma) {
+    globalForPrisma.localPrisma = new PrismaClient({
+      log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+    });
   }
-
-  const isLocal =
-    rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1");
-
-  const pool = new Pool({
-    connectionString: sanitizePgConnectionString(rawUrl),
-    max: process.env.NODE_ENV === "production" ? 3 : 5,
-    ssl: isLocal ? false : { rejectUnauthorized: false },
-  });
-
-  const adapter = new PrismaPg(pool);
-  const client = new PrismaClient({
-    adapter,
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  });
-
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = client;
-  }
-
-  return client;
+  return globalForPrisma.localPrisma;
 }
 
-// Inicialização lazy: nunca executa durante `next build`, apenas na primeira query em runtime
 export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
   get(_target, prop, receiver) {
     const instance = getPrismaInstance();

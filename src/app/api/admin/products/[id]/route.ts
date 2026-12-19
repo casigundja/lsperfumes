@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApi, requireAdminRole } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit";
+import { parseImages, serializeImages } from "@/lib/format";
 
 const variantInputSchema = z.object({
   id: z.string().optional(),
@@ -50,7 +51,9 @@ export async function GET(
     return NextResponse.json({ error: "Produto não encontrado." }, { status: 404 });
   }
 
-  return NextResponse.json({ product });
+  return NextResponse.json({
+    product: { ...product, images: parseImages(product.images) },
+  });
 }
 
 export async function PATCH(
@@ -123,7 +126,9 @@ export async function PATCH(
           ...(data.price !== undefined ? { price: data.price } : {}),
           ...(data.promoPrice !== undefined ? { promoPrice: data.promoPrice } : {}),
           ...(data.minStock !== undefined ? { minStock: data.minStock } : {}),
-          ...(data.images !== undefined ? { images: data.images } : {}),
+          ...(data.images !== undefined
+            ? { images: serializeImages(data.images) }
+            : {}),
           ...(data.featured !== undefined ? { featured: data.featured } : {}),
           ...(data.isNew !== undefined ? { isNew: data.isNew } : {}),
           ...(data.isBestseller !== undefined ? { isBestseller: data.isBestseller } : {}),

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApi, requireAdminRole } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit";
-import { slugify } from "@/lib/format";
+import { slugify, parseImages, serializeImages } from "@/lib/format";
 
 const variantInputSchema = z.object({
   volume: z.string().min(1),
@@ -51,9 +51,9 @@ export async function GET(req: Request) {
       ...(q
         ? {
             OR: [
-              { name: { contains: q, mode: "insensitive" } },
-              { sku: { contains: q, mode: "insensitive" } },
-              { brand: { name: { contains: q, mode: "insensitive" } } },
+              { name: { contains: q } },
+              { sku: { contains: q } },
+              { brand: { name: { contains: q } } },
             ],
           }
         : {}),
@@ -66,7 +66,12 @@ export async function GET(req: Request) {
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json({ products });
+  return NextResponse.json({
+    products: products.map((p) => ({
+      ...p,
+      images: parseImages(p.images),
+    })),
+  });
 }
 
 export async function POST(req: Request) {
@@ -111,7 +116,7 @@ export async function POST(req: Request) {
           promoPrice: data.promoPrice || null,
           stock: data.stock,
           minStock: data.minStock,
-          images: data.images,
+          images: serializeImages(data.images),
           featured: data.featured,
           isNew: data.isNew,
           isBestseller: data.isBestseller,

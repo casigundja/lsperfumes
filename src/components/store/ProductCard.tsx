@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ShoppingBag, Check, Heart, Star, Eye } from "lucide-react";
-import { formatKz } from "@/lib/format";
+import { formatKz, parseImages } from "@/lib/format";
 import { useCart } from "@/components/store/CartContext";
 
 export interface ProductCardItem {
@@ -16,7 +16,7 @@ export interface ProductCardItem {
   price: number;
   promoPrice: number | null;
   stock: number;
-  images: string[];
+  images: string[] | string;
   isNew: boolean;
   isBestseller: boolean;
   brand: { name: string };
@@ -46,8 +46,9 @@ export function ProductCard({ product }: { product: ProductCardItem }) {
   const discountPct = hasPromo
     ? Math.round(((product.price - product.promoPrice!) / product.price) * 100)
     : 0;
+  const imageList = parseImages(product.images);
   const imageSrc =
-    product.images[0] ||
+    imageList[0] ||
     "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80";
 
   function toggleFav(e: React.MouseEvent) {

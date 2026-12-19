@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, ShoppingBag, Minus, Plus, Star, ArrowRight } from "lucide-react";
-import { formatKz } from "@/lib/format";
+import { formatKz, parseImages } from "@/lib/format";
 import { useCart } from "@/components/store/CartContext";
 import type { ProductCardItem } from "@/components/store/ProductCard";
 
@@ -32,7 +32,7 @@ export function QuickViewModal() {
   );
   const unitPrice = hasPromo ? product.promoPrice! : product.price;
   const img =
-    product.images[0] ||
+    parseImages(product.images)[0] ||
     "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80";
 
   function handleAdd() {

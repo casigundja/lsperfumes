@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@prisma/client", ".prisma/client", "pg"],
+  serverExternalPackages: ["@prisma/client", ".prisma/client", "@prisma/adapter-d1"],
   images: {
     unoptimized: true,
   },

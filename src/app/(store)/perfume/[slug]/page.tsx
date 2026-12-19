@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveDeliveryZones, getStoreSettings } from "@/lib/store-data";
 import { ProductDetailClient } from "@/components/store/ProductDetailClient";
 import { ProductCard } from "@/components/store/ProductCard";
+import { parseImages } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           promoPrice: product.promoPrice,
           stock: product.stock,
           minStock: product.minStock,
-          images: product.images,
+          images: parseImages(product.images),
           brandName: product.brand.name,
           categoryName: product.category.name,
           variants: product.variants.map((v) => ({

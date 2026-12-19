@@ -1,27 +1,17 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, getCloudflareD1Binding } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
-  if (!hasDatabaseUrl) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "DATABASE_URL não configurada nas variáveis de ambiente.",
-      },
-      { status: 500 }
-    );
-  }
-
+  const isD1 = Boolean(getCloudflareD1Binding());
   try {
     const productCount = await prisma.product.count({
       where: { deletedAt: null },
     });
     return NextResponse.json({
       ok: true,
-      database: "connected",
+      database: isD1 ? "cloudflare-d1" : "sqlite-local",
       productCount,
     });
   } catch (err) {
@@ -30,7 +20,7 @@ export async function GET() {
     return NextResponse.json(
       {
         ok: false,
-        database: "error",
+        database: isD1 ? "cloudflare-d1" : "sqlite-local",
         error: message,
       },
       { status: 500 }

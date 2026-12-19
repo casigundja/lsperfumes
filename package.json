@@ -12,6 +12,7 @@
     "test:e2e": "tsx --test tests/admin-e2e.test.ts"
   },
   "dependencies": {
+    "@prisma/adapter-d1": "^6.19.3",
     "@prisma/adapter-pg": "^6.19.3",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",

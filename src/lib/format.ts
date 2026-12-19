@@ -1,3 +1,19 @@
+export function parseImages(raw: string | string[] | null | undefined): string[] {
+  if (Array.isArray(raw)) return raw;
+  if (!raw || typeof raw !== "string") return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return raw.startsWith("http") || raw.startsWith("/") ? [raw] : [];
+  }
+}
+
+export function serializeImages(images: string[] | string | undefined): string {
+  if (typeof images === "string") return images;
+  return JSON.stringify(Array.isArray(images) ? images : []);
+}
+
 export function formatKz(value: number): string {
   const formatted = new Intl.NumberFormat("pt-AO", {
     maximumFractionDigits: 0,

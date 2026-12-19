@@ -19,6 +19,7 @@ import {
   formatDateAO,
   formatKz,
   formatShortKz,
+  parseImages,
   SALE_STATUS_LABELS,
 } from "@/lib/format";
 
@@ -420,7 +421,7 @@ export default async function AdminDashboardPage() {
                     <div className="flex items-center gap-3 min-w-0">
                       <img
                         src={
-                          p.images[0] ||
+                          parseImages(p.images)[0] ||
                           "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=120&q=60"
                         }
                         alt={p.name}

@@ -54,11 +54,11 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
     ...(q
       ? {
           OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { description: { contains: q, mode: "insensitive" } },
-            { olfactoryNotes: { contains: q, mode: "insensitive" } },
-            { brand: { name: { contains: q, mode: "insensitive" } } },
-            { category: { name: { contains: q, mode: "insensitive" } } },
+            { name: { contains: q } },
+            { description: { contains: q } },
+            { olfactoryNotes: { contains: q } },
+            { brand: { name: { contains: q } } },
+            { category: { name: { contains: q } } },
           ],
         }
       : {}),

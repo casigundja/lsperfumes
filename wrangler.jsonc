@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lsperfumes",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lsperfumes-db",
+      "database_id": "115c6c18-b2a6-4ad5-a97b-5de67418ae89"
+    }
+  ]
+}

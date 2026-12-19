@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { parseImages } from "@/lib/format";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -15,11 +16,11 @@ export async function GET(req: Request) {
         isActive: true,
         deletedAt: null,
         OR: [
-          { name: { contains: q, mode: "insensitive" } },
-          { description: { contains: q, mode: "insensitive" } },
-          { olfactoryNotes: { contains: q, mode: "insensitive" } },
-          { brand: { name: { contains: q, mode: "insensitive" } } },
-          { category: { name: { contains: q, mode: "insensitive" } } },
+          { name: { contains: q } },
+          { description: { contains: q } },
+          { olfactoryNotes: { contains: q } },
+          { brand: { name: { contains: q } } },
+          { category: { name: { contains: q } } },
         ],
       },
       select: {
@@ -37,16 +38,20 @@ export async function GET(req: Request) {
       orderBy: [{ isBestseller: "desc" }, { featured: "desc" }],
     }),
     prisma.brand.findMany({
-      where: { isActive: true, name: { contains: q, mode: "insensitive" } },
+      where: { isActive: true, name: { contains: q } },
       select: { id: true, name: true, slug: true },
       take: 4,
     }),
     prisma.category.findMany({
-      where: { isActive: true, name: { contains: q, mode: "insensitive" } },
+      where: { isActive: true, name: { contains: q } },
       select: { id: true, name: true, slug: true },
       take: 4,
     }),
   ]);
 
-  return NextResponse.json({ products, brands, categories });
+  return NextResponse.json({
+    products: products.map((p) => ({ ...p, images: parseImages(p.images) })),
+    brands,
+    categories,
+  });
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { parseImages } from "@/lib/format";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -32,5 +33,7 @@ export async function GET(req: Request) {
     },
   });
 
-  return NextResponse.json({ products });
+  return NextResponse.json({
+    products: products.map((p) => ({ ...p, images: parseImages(p.images) })),
+  });
 }

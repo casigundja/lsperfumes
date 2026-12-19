@@ -1,4 +1,4 @@
-import { PrismaClient, AdminRole, PaymentMethod, SaleStatus, StockMovementType } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -15,7 +15,7 @@ async function main() {
       name: "Administrador LS",
       email: "admin@lsperfumes.ao",
       passwordHash,
-      role: AdminRole.ADMIN,
+      role: "ADMIN",
       isActive: true,
     },
   });
@@ -398,7 +398,7 @@ async function main() {
         promoPrice: p.promoPrice,
         stock: p.stock,
         minStock: p.minStock,
-        images: p.images,
+        images: JSON.stringify(p.images),
         featured: p.featured,
         isNew: p.isNew,
         isBestseller: p.isBestseller,
@@ -509,8 +509,8 @@ async function main() {
         customerLocation: "Talatona, Luanda",
         deliveryZone: "Luanda — Centro, Maianga, Ingombota, Talatona & Morro Bento",
         deliveryFee: 2500,
-        paymentMethod: PaymentMethod.MULTICAIXA_EXPRESS,
-        status: SaleStatus.DELIVERED,
+        paymentMethod: "MULTICAIXA_EXPRESS",
+        status: "DELIVERED",
         subtotal: sauvage.price,
         total: sauvage.price + 2500,
         notes: "Cliente pediu embrulho de oferta.",
@@ -540,8 +540,8 @@ async function main() {
         customerLocation: "Maianga, Luanda",
         deliveryZone: "Luanda — Centro, Maianga, Ingombota, Talatona & Morro Bento",
         deliveryFee: 0,
-        paymentMethod: PaymentMethod.TRANSFERENCIA,
-        status: SaleStatus.CONFIRMED,
+        paymentMethod: "TRANSFERENCIA",
+        status: "CONFIRMED",
         subtotal: coco.price + aventus.price,
         total: coco.price + aventus.price,
         notes: "Entrega gratuita acima de 150.000 Kz.",
@@ -576,7 +576,7 @@ async function main() {
       data: [
         {
           productId: sauvage.id,
-          type: StockMovementType.IN,
+          type: "IN",
           quantity: 15,
           previousStock: 0,
           newStock: 15,
@@ -585,7 +585,7 @@ async function main() {
         },
         {
           productId: sauvage.id,
-          type: StockMovementType.SALE,
+          type: "SALE",
           quantity: -1,
           previousStock: 15,
           newStock: 14,
