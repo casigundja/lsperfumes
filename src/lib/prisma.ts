@@ -9,7 +9,6 @@ const globalForPrisma = globalThis as unknown as {
 function sanitizePgConnectionString(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
-    // Remove parâmetros específicos do Prisma/libpq que conflitam com pg.Pool ssl config
     parsed.searchParams.delete("sslmode");
     parsed.searchParams.delete("pgbouncer");
     parsed.searchParams.delete("connection_limit");
@@ -20,11 +19,15 @@ function sanitizePgConnectionString(rawUrl: string): string {
   }
 }
 
-function createPrismaClient(): PrismaClient {
+function getPrismaInstance(): PrismaClient {
+  if (globalForPrisma.prisma) {
+    return globalForPrisma.prisma;
+  }
+
   const rawUrl = process.env.DATABASE_URL;
   if (!rawUrl) {
     throw new Error(
-      "Variável de ambiente DATABASE_URL não configurada no servidor."
+      "DATABASE_URL não configurada nas variáveis de ambiente do servidor."
     );
   }
 
@@ -38,15 +41,23 @@ function createPrismaClient(): PrismaClient {
   });
 
   const adapter = new PrismaPg(pool);
-
-  return new PrismaClient({
+  const client = new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
+
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.prisma = client;
+  }
+
+  return client;
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// Inicialização lazy: nunca executa durante `next build`, apenas na primeira query em runtime
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const instance = getPrismaInstance();
+    const value = Reflect.get(instance, prop, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
